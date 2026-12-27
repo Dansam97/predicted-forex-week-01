@@ -120,6 +120,14 @@ def signal(closes: list[float]) -> float:
 def market_open(now: datetime) -> bool:
     if CLOSE_START <= now < CLOSE_END:
         return False
+    # weekend close: Fri 17:00 NY -> Sun 17:00 NY (EST = UTC-5 in Dec/Jan)
+    ny = now - timedelta(hours=5)
+    if ny.weekday() == 5:
+        return False
+    if ny.weekday() == 6 and ny.hour < 17:
+        return False
+    if ny.weekday() == 4 and ny.hour >= 17:
+        return False
     # daily rollover pause 16:55-17:15 NY = 21:55-22:15 UTC (EST)
     minutes = now.hour * 60 + now.minute
     if 21 * 60 + 55 <= minutes < 22 * 60 + 15:
